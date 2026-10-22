@@ -1,0 +1,27 @@
+.lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  padding: 15px;
+  width: 250px;
+}
+
+.card h3 {
+  margin-top: 0;
+}
+
+.preco {
+  color: #ff6500;
+  font-size: 1.4em;
+  font-weight: bold;
+}
+
+.erro {
+  color: #b00020;
+}

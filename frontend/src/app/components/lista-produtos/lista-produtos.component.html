@@ -1,0 +1,18 @@
+@if (mensagemErro) {
+  <p class="erro">{{ mensagemErro }}</p>
+}
+
+<div class="lista">
+  @for (produto of produtos; track produto.id) {
+    <article class="card">
+      <h3>{{ produto.nome }}</h3>
+      <p><strong>Categoria:</strong> {{ produto.categoria }}</p>
+      <p><strong>Estoque:</strong> {{ produto.estoque }} un.</p>
+      <p class="preco">{{ produto.preco | currency: 'BRL' }}</p>
+    </article>
+  } @empty {
+    @if (!mensagemErro) {
+      <p>Nenhum produto cadastrado.</p>
+    }
+  }
+</div>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini WMS - Catálogo de Produtos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f4f4f9;
+        }
+
+        .produto-card {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        button {
+            padding: 10px 15px;
+            cursor: pointer;
+            background: #ff6500;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+
+        button:hover {
+            background: #e55a00;
+        }
+    </style>
+</head>
+<body>
+    <h1>Vitrine de Produtos</h1>
+    <button id="carregar-produtos">Carregar Produtos da API</button>
+    <hr>
+    <div id="vitrine">
+        <p>Clique no botão acima para buscar os produtos.</p>
+    </div>
+
+    <script>
+        const vitrine = document.getElementById('vitrine');
+        const carregarProdutosButton = document.getElementById('carregar-produtos');
+
+        carregarProdutosButton.addEventListener('click', carregarProdutos);
+
+        async function carregarProdutos() {
+            vitrine.textContent = 'Carregando...';
+
+            try {
+                const response = await fetch('/api/produtos');
+                if (!response.ok) {
+                    throw new Error(`A API respondeu com status ${response.status}`);
+                }
+
+                const produtos = await response.json();
+                vitrine.replaceChildren();
+
+                produtos.forEach((produto) => {
+                    const card = document.createElement('div');
+                    card.className = 'produto-card';
+
+                    const nome = document.createElement('h3');
+                    nome.textContent = produto.nome;
+                    card.appendChild(nome);
+
+                    const categoria = document.createElement('p');
+                    categoria.innerHTML = `<strong>Categoria:</strong> ${produto.categoria}`;
+                    card.appendChild(categoria);
+
+                    const preco = document.createElement('p');
+                    preco.innerHTML = `<strong>Preço:</strong> R$ ${Number(produto.preco).toFixed(2)}`;
+                    card.appendChild(preco);
+
+                    const estoque = document.createElement('p');
+                    estoque.innerHTML = `<strong>Estoque:</strong> ${produto.estoque} unidades`;
+                    card.appendChild(estoque);
+
+                    const comprar = document.createElement('button');
+                    comprar.textContent = 'Comprar';
+                    comprar.addEventListener('click', () => {
+                        window.alert(`Ação de compra para o produto ID: ${produto.id} acionada!`);
+                    });
+                    card.appendChild(comprar);
+
+                    vitrine.appendChild(card);
+                });
+            } catch (error) {
+                vitrine.textContent = 'Erro ao conectar com a API. O servidor está rodando?';
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -15,4 +15,9 @@ productRoutes.post('/products', productController.createProduct);
 productRoutes.put('/products/:id', productController.updateProduct);
 productRoutes.delete('/products/:id', productController.deleteProduct);
 
+// Aliases em português para integração com clientes que usam /api/produtos.
+productRoutes.get('/produtos', productController.listProductsPortuguese);
+productRoutes.get('/produtos/:id', productController.getProductByIdPortuguese);
+productRoutes.post('/produtos', productController.createProductPortuguese);
+
 export { productRoutes };

@@ -1,3 +1,5 @@
+import path from 'node:path';
+import cors from 'cors';
 import express from 'express';
 import { apiRoutes } from './routes';
 
@@ -5,8 +7,13 @@ import { apiRoutes } from './routes';
 export function createApp() {
     const app = express();
 
+    app.use(cors());
+
     // Habilita o recebimento de JSON no corpo das requisições.
     app.use(express.json());
+
+    // Serve a vitrine estática usada para testar a API no navegador.
+    app.use(express.static(path.resolve(__dirname, '../../public')));
 
     // Todas as rotas registradas recebem o prefixo /api.
     app.use('/api', apiRoutes);

@@ -7,9 +7,27 @@ import { Product } from "./product.model";
 export class ProductRepository {
   // Dados temporários usados quando USE_MOCK=true.
   private static products: Product[] = [
-    { id: 1, name: "Teclado Mecânico", price: 350.0, stock: 15 },
-    { id: 2, name: "Mouse Gamer", price: 150.0, stock: 30 },
-    { id: 3, name: 'Monitor QHD 32"', price: 1800.0, stock: 5 },
+    {
+      id: 1,
+      name: "Placa de Vídeo RX 6600",
+      price: 1500.0,
+      category: "Hardware",
+      stock: 10,
+    },
+    {
+      id: 2,
+      name: "Processador AMD Ryzen 5 5600",
+      price: 850.0,
+      category: "Hardware",
+      stock: 15,
+    },
+    {
+      id: 3,
+      name: "Teclado Mecânico Akko",
+      price: 450.0,
+      category: "Periféricos",
+      stock: 5,
+    },
   ];
 
   // Lista todos os produtos na fonte de dados ativa.
@@ -25,7 +43,7 @@ export class ProductRepository {
     const result = await pool
       .request()
       .query<Product>(
-        "SELECT id, nome AS name, preco AS price, estoque AS stock FROM produtos ORDER BY id",
+        "SELECT id, nome AS name, preco AS price, categoria AS category, estoque AS stock FROM produtos ORDER BY id",
       );
 
     return result.recordset;
@@ -44,7 +62,7 @@ export class ProductRepository {
       .request()
       .input("id", sql.Int, id)
       .query<Product>(
-        "SELECT id, nome AS name, preco AS price, estoque AS stock FROM produtos WHERE id = @id",
+        "SELECT id, nome AS name, preco AS price, categoria AS category, estoque AS stock FROM produtos WHERE id = @id",
       );
  
     return result.recordset[0];
@@ -59,11 +77,12 @@ export class ProductRepository {
         .request()
         .input("name", sql.NVarChar, data.name)
         .input("price", sql.Decimal(10, 2), data.price)
+        .input("category", sql.NVarChar, data.category)
         .input("stock", sql.Int, data.stock)
         .query<Product>(
-          `INSERT INTO produtos (nome, preco, estoque)
-                     OUTPUT INSERTED.id, INSERTED.nome AS name, INSERTED.preco AS price, INSERTED.estoque AS stock
-                     VALUES (@name, @price, @stock)`,
+          `INSERT INTO produtos (nome, preco, categoria, estoque)
+                     OUTPUT INSERTED.id, INSERTED.nome AS name, INSERTED.preco AS price, INSERTED.categoria AS category, INSERTED.estoque AS stock
+                     VALUES (@name, @price, @category, @stock)`,
         );
 
       const product = result.recordset[0];
@@ -99,11 +118,12 @@ export class ProductRepository {
         .input("id", sql.Int, id)
         .input("name", sql.NVarChar, data.name)
         .input("price", sql.Decimal(10, 2), data.price)
+        .input("category", sql.NVarChar, data.category)
         .input("stock", sql.Int, data.stock)
         .query<Product>(
           `UPDATE produtos
-           SET nome = @name, preco = @price, estoque = @stock
-           OUTPUT INSERTED.id, INSERTED.nome AS name, INSERTED.preco AS price, INSERTED.estoque AS stock
+           SET nome = @name, preco = @price, categoria = @category, estoque = @stock
+           OUTPUT INSERTED.id, INSERTED.nome AS name, INSERTED.preco AS price, INSERTED.categoria AS category, INSERTED.estoque AS stock
            WHERE id = @id`,
         );
 

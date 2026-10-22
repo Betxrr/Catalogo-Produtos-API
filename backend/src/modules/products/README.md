@@ -25,6 +25,7 @@ Exemplo de retorno:
     "id": 1,
     "name": "Teclado Mecânico",
     "price": 350,
+    "category": "Periféricos",
     "stock": 15
   }
 ]
@@ -44,6 +45,7 @@ Payload esperado:
 {
   "name": "Caneta Azul",
   "price": 12,
+  "category": "Periféricos",
   "stock": 50
 }
 ```
@@ -55,6 +57,7 @@ Resposta esperada:
   "id": 4,
   "name": "Caneta Azul",
   "price": 12,
+  "category": "Periféricos",
   "stock": 50
 }
 ```
@@ -65,6 +68,7 @@ As regras atuais do domínio são:
 
 - o nome do produto é obrigatório;
 - o preço deve ser maior que zero;
+- a categoria do produto é obrigatória;
 - o estoque deve ser um número inteiro;
 - o estoque não pode ser negativo;
 - o ID do produto é gerado automaticamente;

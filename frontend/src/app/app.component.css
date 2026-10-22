@@ -1,0 +1,10 @@
+main {
+  font-family: Arial, sans-serif;
+  padding: 20px;
+  min-height: 100vh;
+  background-color: #f4f4f9;
+}
+
+h1 {
+  color: #0056b3;
+}

@@ -51,7 +51,7 @@ export class ProductService {
 
     // Regra comum de criação e atualização: nome, preço e estoque válidos.
     private validateProduct(data: Partial<Product>): Omit<Product, 'id'> {
-        const { name, price, stock } = data;
+        const { name, price, category, stock } = data;
 
         if (typeof name !== 'string' || name.trim() === '') {
             throw new Error('Nome do produto é obrigatório.');
@@ -59,6 +59,10 @@ export class ProductService {
 
         if (typeof price !== 'number' || Number.isNaN(price) || price <= 0) {
             throw new Error('Preço deve ser um número maior que zero.');
+        }
+
+        if (typeof category !== 'string' || category.trim() === '') {
+            throw new Error('Categoria do produto é obrigatória.');
         }
 
         if (
@@ -73,6 +77,7 @@ export class ProductService {
         return {
             name: name.trim(),
             price,
+            category: category.trim(),
             stock
         };
     }

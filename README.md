@@ -1,50 +1,61 @@
-# Catálogo de Produtos API
+# Catálogo de Produtos
 
-## Objetivo
+Este repositório foi organizado em duas partes:
 
-Projeto Fullstack em desenvolvimento, projetado para gerenciar um catálogo de produtos. O foco principal é a criação de um backend leve e de alto controle utilizando Express.js com TypeScript, integrado a um frontend dinâmico construído em Angular. 
+- backend/: API em Node.js + Express + TypeScript
+- frontend/: aplicação web em Angular
 
-A arquitetura busca priorizar a clareza nas regras de negócio, facilidade de manutenção e rotas REST bem definidas.
+## Estrutura
 
-## Tecnologias Principais
+```text
+Catalogo-Produtos-API/
+├── backend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── tsconfig.json
+│   └── .env
+├── frontend/
+│   ├── src/
+│   ├── angular.json
+│   ├── package.json
+│   └── tsconfig.json
+├── README.md
+├── LICENSE
+└── .vscode/
+```
 
-- Node.js & Express: Framework minimalista para criação do servidor HTTP e rotas da API.
-- TypeScript: Tipagem estática para garantir a consistência e segurança na manipulação dos dados.
-- Angular: Framework corporativo para a criação da interface do usuário no frontend.
-- tsx: Executor de TypeScript em ambiente de desenvolvimento com suporte a recarregamento automático.
-- CORS: Middleware para gerenciamento e liberação de acessos do frontend à API.
+## Backend
 
-## Planejamento (Roadmap)
+O backend continua responsável pela API, regras de negócio e acesso aos dados. Ele roda em:
 
-### Fase 1: Backend e Estrutura de Rotas (Express)
-- [ ] Configuração inicial do projeto com Node.js, TypeScript e Express.
-- [ ] Definição da interface de dados do produto (ID, Nome, Preço, Descrição, Categoria).
-- [ ] Implementação da estrutura em memória para armazenamento temporário.
-- [ ] Criação das rotas REST de consulta (`GET /produtos`, `GET /produtos/:id`).
-- [ ] Criação das rotas REST de cadastro e exclusão (`POST /produtos`, `DELETE /produtos/:id`).
-- [ ] Implementação do método de atualização de produtos (`PUT /produtos/:id`).
+```bash
+cd backend
+npm install
+npm run dev
+```
 
-### Fase 2: Testes e Validações
-- [x] Validação manual de requisições HTTP via Postman.
-- [ ] Tratamento centralizado de erros e mensagens de resposta HTTP adequadas.
+A API fica em `http://localhost:3000` e as rotas principais ficam no padrão:
 
-### Fase 3: Frontend (Angular)
-- [ ] Inicialização do projeto Angular via Angular CLI.
-- [ ] Criação dos componentes de listagem e formulário de produtos.
-- [ ] Implementação de Service para consumo da API Express via HttpClient.
-- [ ] Integração completa entre frontend e backend na tela.
+- `GET /api/produtos`
+- `GET /api/produtos/:id`
+- `POST /api/produtos`
+- `PUT /api/produtos/:id`
+- `DELETE /api/produtos/:id`
 
-## Como Rodar o Projeto Localmente
+## Frontend
 
-Siga as instruções abaixo para executar o servidor em sua máquina local.
+O frontend foi separado para consumir a API em um ambiente próprio, em Angular. Para rodar:
 
-### Pré-requisitos
-- Node.js instalado (versão 18.x ou superior).
-- Gerenciador de pacotes npm ativo.
+```bash
+cd frontend
+npm install
+npm start
+```
 
-### Instalação e Execução
+A aplicação web fica em `http://localhost:4200` (porta padrão do Angular).
 
-1. Clone o repositório para sua máquina:
-   ```bash
-   git clone [https://github.com/SEU_USUARIO/api-produtos.git](https://github.com/SEU_USUARIO/api-produtos.git)
-   cd api-produtos
+## Observação
+
+A separação foi feita para manter o backend e o frontend independentes, permitindo desenvolvimento, build e deployment separados sem misturar dependências e configurações.
