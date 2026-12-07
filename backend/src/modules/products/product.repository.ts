@@ -1,7 +1,14 @@
 import sql from "mssql";
 import { connectToDatabase } from "../../config/database";
 import { useMock } from "../../config/environment";
-import { Product } from "./product.model";
+
+export interface Product {
+  id: number;
+  name: string;
+  price: number;
+  category: string;
+  stock: number;
+}
 
 // Acessa os produtos no SQL Server ou na lista em memória usada para testes.
 export class ProductRepository {

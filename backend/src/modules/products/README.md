@@ -1,91 +1,48 @@
 # Módulo de Produtos
 
-## O que esse módulo faz
+O caminho de uma requisição é:
 
-Este módulo é responsável por gerenciar o catálogo de produtos da aplicação. Ele cuida da listagem de produtos e do cadastro de novos itens no sistema.
+1. `product.routes.ts` liga cada endereço à função correspondente.
+2. `product.controller.ts` recebe a requisição, valida os dados e prepara a resposta.
+3. `product.repository.ts` define o tipo `Product` e lê ou altera os dados no SQL Server ou na memória.
 
-Em outras palavras, ele controla tudo que está relacionado a produtos: estrutura, regras de negócio, acesso aos dados e rotas HTTP.
+Todos os endereços abaixo começam com `/api`:
 
-## Rotas disponíveis
+| Método | Endereço | Ação |
+| --- | --- | --- |
+| GET | `/products` | Lista os produtos |
+| GET | `/products/:id` | Busca um produto |
+| POST | `/products` | Cria um produto |
+| PUT | `/products/:id` | Atualiza todos os campos de um produto |
+| DELETE | `/products/:id` | Remove um produto |
+| GET | `/produtos` | Lista os produtos em português |
+| GET | `/produtos/:id` | Busca um produto em português |
+| POST | `/produtos` | Cria um produto com campos em português |
 
-### GET /products
-
-Lista todos os produtos cadastrados.
-
-- Método: GET
-- URL: /products
-- Corpo da requisição: não é necessário
-- Resposta esperada: array com os produtos
-
-Exemplo de retorno:
-
-```json
-[
-  {
-    "id": 1,
-    "name": "Teclado Mecânico",
-    "price": 350,
-    "category": "Periféricos",
-    "stock": 15
-  }
-]
-```
-
-### POST /products
-
-Cria um novo produto.
-
-- Método: POST
-- URL: /products
-- Corpo da requisição: obrigatório
-
-Payload esperado:
+As rotas em inglês usam `name`, `price`, `category` e `stock`; as rotas em
+português usam `nome`, `preco`, `categoria` e `estoque`. Por exemplo:
 
 ```json
 {
-  "name": "Caneta Azul",
-  "price": 12,
-  "category": "Periféricos",
-  "stock": 50
+  "nome": "Teclado",
+  "preco": 350,
+  "categoria": "Periféricos",
+  "estoque": 15
 }
 ```
 
-Resposta esperada:
+O nome e a categoria são obrigatórios, o preço deve ser maior que zero e o estoque
+deve ser um inteiro maior ou igual a zero. O ID é atribuído automaticamente.
 
-```json
-{
-  "id": 4,
-  "name": "Caneta Azul",
-  "price": 12,
-  "category": "Periféricos",
-  "stock": 50
-}
-```
+O controller responde com `400` para dados ou ID inválidos, `404` quando o
+produto não existe e `500` quando ocorre uma falha interna. Em caso de sucesso,
+o cadastro responde `201`, as consultas e a atualização respondem `200` e a
+exclusão responde `204` sem corpo. Erros usam `error` nas rotas em inglês e
+`mensagem` nas rotas em português.
 
-## Regras de negócio
+Com `USE_MOCK=true` no arquivo `.env` do backend, os produtos são mantidos em
+memória e são reiniciados quando o servidor reinicia. Caso contrário, o
+repositório usa o SQL Server configurado nesse arquivo.
 
-As regras atuais do domínio são:
-
-- o nome do produto é obrigatório;
-- o preço deve ser maior que zero;
-- a categoria do produto é obrigatória;
-- o estoque deve ser um número inteiro;
-- o estoque não pode ser negativo;
-- o ID do produto é gerado automaticamente;
-- o nome é limpo antes de ser salvo, removendo espaços extras.
-
-## Estrutura interna
-
-Este módulo é dividido em quatro partes:
-
-- `product.model.ts` → define a estrutura do produto;
-- `product.repository.ts` → acessa e guarda os dados em memória;
-- `product.service.ts` → aplica as regras e validações;
-- `product.controller.ts` → trata a requisição HTTP e devolve a resposta;
-- `product.routes.ts` → registra as rotas do módulo.
-
-## Observações importantes
-
-Atualmente os dados são mantidos em memória, em um array estático dentro do repositório. Isso é ótimo para aprender a arquitetura do backend e testar o fluxo da API sem depender de banco de dados.
-
-No futuro, esse repositório pode ser trocado por uma implementação com SQL Server, mantendo o restante do módulo praticamente igual.
+Para verificar o fluxo HTTP com dados em memória, execute `npm test` na pasta
+`backend`. O teste não altera o banco de dados.

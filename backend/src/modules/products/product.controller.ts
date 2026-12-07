@@ -1,198 +1,148 @@
 import { Request, Response } from 'express';
-import { Product } from './product.model';
-import { ProductService } from './product.service';
-
-// Controlador responsável por receber requisições do Express, chamar o service e montar respostas HTTP.
+import { Product, ProductRepository } from './product.repository';
 
 export class ProductController {
-    constructor(private readonly productService: ProductService = new ProductService()) {}
+    private readonly products = new ProductRepository();
 
-    listProductsPortuguese = async (_req: Request, res: Response): Promise<Response> => {
+    listProducts = (_req: Request, res: Response) => this.list(res, false);
+    listProductsPortuguese = (_req: Request, res: Response) => this.list(res, true);
+
+    getProductById = (req: Request, res: Response) => this.getById(req, res, false);
+    getProductByIdPortuguese = (req: Request, res: Response) => this.getById(req, res, true);
+
+    createProduct = (req: Request, res: Response) => this.create(req, res, false);
+    createProductPortuguese = (req: Request, res: Response) => this.create(req, res, true);
+
+    private async list(res: Response, portuguese: boolean): Promise<Response> {
         try {
-            const products = await this.productService.getAllProducts();
-            return res.status(200).json(products.map((product) => this.toPortugueseProduct(product)));
+            const products = await this.products.findAll();
+            return res.status(200).json(portuguese ? products.map(toPortugueseProduct) : products);
         } catch (error) {
-            return res.status(500).json({
-                mensagem: 'Erro interno ao buscar produtos.'
-            });
+            return serverError(res, error, 'Erro interno ao buscar produtos.', portuguese);
         }
-    };
+    }
 
-    getProductByIdPortuguese = async (req: Request, res: Response): Promise<Response> => {
-        const id = this.parseProductId(req.params.id);
+    private async getById(req: Request, res: Response, portuguese: boolean): Promise<Response> {
+        const id = parseProductId(req.params.id);
         if (id === null) {
-            return res.status(400).json({ mensagem: 'ID do produto deve ser um inteiro positivo.' });
+            return sendError(res, 400, 'ID do produto deve ser um inteiro positivo.', portuguese);
         }
 
         try {
-            const product = await this.productService.getProductById(id);
-            return res.status(200).json(this.toPortugueseProduct(product));
+            const product = await this.products.findById(id);
+            if (!product) {
+                return sendError(res, 404, 'Produto não encontrado.', portuguese);
+            }
+            return res.status(200).json(portuguese ? toPortugueseProduct(product) : product);
         } catch (error) {
-            return this.handleError(res, error, 'Erro interno ao buscar produto.', 'mensagem');
+            return serverError(res, error, 'Erro interno ao buscar produto.', portuguese);
         }
-    };
+    }
 
-    createProductPortuguese = async (req: Request, res: Response): Promise<Response> => {
-        try {
-            const product = await this.productService.createProduct(this.fromPortugueseProduct(req.body));
-            return res.status(201).json(this.toPortugueseProduct(product));
-        } catch (error) {
-            return this.handleError(res, error, 'Erro interno ao criar produto.', 'mensagem');
-        }
-    };
-
-    //-------------------------------------------------------------------
-
-    // Lista todos os produtos.
-
-    // GET /products: devolve a lista de produtos.
-    listProducts = async (_req: Request, res: Response): Promise<Response> => {
-        try {
-            const products = await this.productService.getAllProducts();
-            return res.status(200).json(products);
-        } catch (error) {
-            return res.status(500).json({
-                error: 'Erro interno ao buscar produtos.'
-            });
-        }
-    };
-
-    //-------------------------------------------------------------------
-
-    // Busca um produto pelo ID.
-
-    // GET /products/:id: valida o ID da URL e devolve o produto encontrado.
-    getProductById = async (req: Request, res: Response): Promise<Response> => {
-        const id = this.parseProductId(req.params.id);
-        if (id === null) {
-            return res.status(400).json({ error: 'ID do produto deve ser um inteiro positivo.' });
+    private async create(req: Request, res: Response, portuguese: boolean): Promise<Response> {
+        const productData = validateProduct(req.body, portuguese);
+        if (typeof productData === 'string') {
+            return sendError(res, 400, productData, portuguese);
         }
 
         try {
-            const product = await this.productService.getProductById(id);
-            return res.status(200).json(product);
+            const product = await this.products.create(productData);
+            return res.status(201).json(portuguese ? toPortugueseProduct(product) : product);
         } catch (error) {
-            return this.handleError(res, error, 'Erro interno ao buscar produto.');
+            return serverError(res, error, 'Erro interno ao criar produto.', portuguese);
         }
-    };
-    //-------------------------------------------------------------------
+    }
 
-    // Recebe os dados de criação de um novo produto.
-
-    // POST /products: envia os campos recebidos no JSON para criação.
-    createProduct = async (req: Request, res: Response): Promise<Response> => {
-        try {
-            const newProduct = await this.productService.createProduct(req.body);
-            return res.status(201).json(newProduct);
-        } catch (error) {
-            return this.handleError(res, error, 'Erro interno ao criar produto.');
-        }
-    };
-
-    //-------------------------------------------------------------------
-
-    // Atualiza um produto existente.
-    
-    // PUT /products/:id: atualiza o produto com o ID e os campos do JSON.
     updateProduct = async (req: Request, res: Response): Promise<Response> => {
-        const id = this.parseProductId(req.params.id);
+        const id = parseProductId(req.params.id);
         if (id === null) {
-            return res.status(400).json({ error: 'ID do produto deve ser um inteiro positivo.' });
+            return sendError(res, 400, 'ID do produto deve ser um inteiro positivo.');
+        }
+
+        const productData = validateProduct(req.body);
+        if (typeof productData === 'string') {
+            return sendError(res, 400, productData);
         }
 
         try {
-            const product = await this.productService.updateProduct(id, req.body);
+            const product = await this.products.update(id, productData);
+            if (!product) {
+                return sendError(res, 404, 'Produto não encontrado.');
+            }
             return res.status(200).json(product);
         } catch (error) {
-            return this.handleError(res, error, 'Erro interno ao atualizar produto.');
+            return serverError(res, error, 'Erro interno ao atualizar produto.');
         }
     };
 
-    //-------------------------------------------------------------------
-
-    // Remove um produto pelo ID.
-
-    // DELETE /products/:id: remove o produto e responde sem conteúdo (204).
     deleteProduct = async (req: Request, res: Response): Promise<Response> => {
-        const id = this.parseProductId(req.params.id);
+        const id = parseProductId(req.params.id);
         if (id === null) {
-            return res.status(400).json({ error: 'ID do produto deve ser um inteiro positivo.' });
+            return sendError(res, 400, 'ID do produto deve ser um inteiro positivo.');
         }
 
         try {
-            await this.productService.deleteProduct(id);
+            const deleted = await this.products.remove(id);
+            if (!deleted) {
+                return sendError(res, 404, 'Produto não encontrado.');
+            }
             return res.status(204).send();
         } catch (error) {
-            return this.handleError(res, error, 'Erro interno ao remover produto.');
+            return serverError(res, error, 'Erro interno ao remover produto.');
         }
     };
+}
 
-    //-------------------------------------------------------------------
-
-    // Analisa e valida o ID do produto a partir dos parâmetros da URL.
-
-    // Parâmetros de URL chegam como texto; aqui garantimos um ID inteiro positivo.
-    private parseProductId(rawId: string | string[] | undefined): number | null { 
-        if (typeof rawId !== 'string') {
-            return null;
-        }
-
-        const id = Number(rawId);
-        return Number.isSafeInteger(id) && id > 0 ? id : null;
+function validateProduct(body: unknown, portuguese = false): Omit<Product, 'id'> | string {
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+        return 'Envie um objeto JSON com os dados do produto.';
     }
 
-    //-------------------------------------------------------------------
+    const data = body as Record<string, unknown>;
+    const name = portuguese ? data.nome : data.name;
+    const price = portuguese ? data.preco : data.price;
+    const category = portuguese ? data.categoria : data.category;
+    const stock = portuguese ? data.estoque : data.stock;
 
-    // Trata erros de validação e de produto inexistente.
-
-    // Converte erros de validação e de produto inexistente em status HTTP adequados.
-    private handleError(
-        res: Response,
-        error: unknown,
-        fallbackMessage: string,
-        errorField: 'error' | 'mensagem' = 'error'
-    ): Response {
-        const message = error instanceof Error ? error.message : fallbackMessage;
-        const isValidationError =
-            message.includes('obrigatório') ||
-            message.includes('maior que zero') ||
-            message.includes('obrigatória') ||
-            message.includes('inteiro maior ou igual a zero');
-        const statusCode = message === 'Produto não encontrado.' ? 404 : isValidationError ? 400 : 500;
-
-        const responseMessage = statusCode === 500 ? fallbackMessage : message;
-        return res.status(statusCode).json({ [errorField]: responseMessage });
+    if (typeof name !== 'string' || name.trim() === '') {
+        return 'Nome do produto é obrigatório.';
+    }
+    if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) {
+        return 'Preço deve ser um número maior que zero.';
+    }
+    if (typeof category !== 'string' || category.trim() === '') {
+        return 'Categoria do produto é obrigatória.';
+    }
+    if (typeof stock !== 'number' || !Number.isInteger(stock) || stock < 0) {
+        return 'Estoque deve ser um número inteiro maior ou igual a zero.';
     }
 
-    private toPortugueseProduct(product: {
-        id: number;
-        name: string;
-        price: number;
-        category: string;
-        stock: number;
-    }) {
-        return {
-            id: product.id,
-            nome: product.name,
-            preco: product.price,
-            categoria: product.category,
-            estoque: product.stock
-        };
+    return { name: name.trim(), price, category: category.trim(), stock };
+}
+
+function parseProductId(rawId: string | string[] | undefined): number | null {
+    if (typeof rawId !== 'string') {
+        return null;
     }
+    const id = Number(rawId);
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
 
-    private fromPortugueseProduct(data: {
-        nome?: string;
-        preco?: number;
-        categoria?: string;
-        estoque?: number;
-    }): Partial<Product> {
-        const product: Partial<Product> = {};
+function toPortugueseProduct(product: Product) {
+    return {
+        id: product.id,
+        nome: product.name,
+        preco: product.price,
+        categoria: product.category,
+        estoque: product.stock
+    };
+}
 
-        if (data.nome !== undefined) product.name = data.nome;
-        if (data.preco !== undefined) product.price = data.preco;
-        if (data.categoria !== undefined) product.category = data.categoria;
-        if (data.estoque !== undefined) product.stock = data.estoque;
+function sendError(res: Response, status: number, message: string, portuguese = false): Response {
+    return res.status(status).json(portuguese ? { mensagem: message } : { error: message });
+}
 
-        return product;
-    }
+function serverError(res: Response, error: unknown, message: string, portuguese = false): Response {
+    console.error(message, error);
+    return sendError(res, 500, message, portuguese);
 }

@@ -1,7 +1,7 @@
 import path from 'node:path';
 import cors from 'cors';
 import express from 'express';
-import { apiRoutes } from './routes';
+import { productRoutes } from '../modules/products/product.routes';
 
 // Cria a aplicação Express e registra os módulos da API.
 export function createApp() {
@@ -16,7 +16,7 @@ export function createApp() {
     app.use(express.static(path.resolve(__dirname, '../../public')));
 
     // Todas as rotas registradas recebem o prefixo /api.
-    app.use('/api', apiRoutes);
+    app.use('/api', productRoutes);
 
     return app;
 }

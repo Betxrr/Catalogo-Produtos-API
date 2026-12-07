@@ -1,27 +1,159 @@
-.lista {
+.page-heading {
+  padding-bottom: 40px;
+  border-bottom: 1px solid #e5e9f1;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: #4f46e5;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  color: #17213a;
+  font-size: clamp(30px, 5vw, 42px);
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+
+.description {
+  margin-top: 12px;
+  color: #68758a;
+  line-height: 1.6;
+}
+
+.section-heading {
   display: flex;
-  flex-wrap: wrap;
-  gap: 15px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 36px 0 22px;
+}
+
+.section-heading h2 {
+  color: #17213a;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.section-heading p {
+  margin-top: 6px;
+  color: #778197;
+  font-size: 14px;
+}
+
+.count,
+.category {
+  display: inline-block;
+  border-radius: 8px;
+  background: #eeedff;
+  color: #5146ca;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.count {
+  flex-shrink: 0;
+  padding: 7px 10px;
+}
+
+.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 18px;
+}
+
+.card,
+.state {
+  border: 1px solid #e5e9f1;
+  border-radius: 14px;
+  background: #fff;
 }
 
 .card {
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  padding: 15px;
-  width: 250px;
+  display: flex;
+  min-height: 190px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px;
+}
+
+.category {
+  max-width: 100%;
+  padding: 6px 9px;
+  overflow-wrap: anywhere;
 }
 
 .card h3 {
-  margin-top: 0;
+  margin-top: 20px;
+  color: #17213a;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.stock {
+  margin-top: 8px;
+  color: #778197;
+  font-size: 13px;
+}
+
+.card-footer {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 22px;
+  color: #778197;
+  font-size: 13px;
 }
 
 .preco {
-  color: #ff6500;
-  font-size: 1.4em;
-  font-weight: bold;
+  color: #17213a;
+  font-size: 18px;
 }
 
-.erro {
-  color: #b00020;
+.state {
+  padding: 40px 24px;
+  color: #68758a;
+  text-align: center;
+}
+
+.state strong {
+  color: #17213a;
+}
+
+.state p + p,
+.state strong + p {
+  margin-top: 8px;
+}
+
+.state-error {
+  color: #a52c3b;
+}
+
+button {
+  margin-top: 16px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #4f46e5;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+button:hover {
+  background: #4338ca;
 }
